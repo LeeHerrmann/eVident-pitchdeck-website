@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eVident — Homemade AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00e5cc;
+    --teal-dim: #00b8a4;
+    --teal-glow: rgba(0,229,204,0.18);
+    --teal-faint: rgba(0,229,204,0.07);
+    --dark: #080e10;
+    --dark2: #0d1618;
+    --dark3: #121f22;
+    --dark4: #1a2e32;
+    --white: #f0fafa;
+    --white-dim: rgba(240,250,250,0.7);
+    --white-faint: rgba(240,250,250,0.12);
+    --border: rgba(0,229,204,0.2);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR */
+  .cursor {
+    position: fixed; width:12px; height:12px;
+    border-radius:50%; background:var(--teal);
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    transition: transform 0.1s, width 0.25s, height 0.25s, opacity 0.25s;
+    mix-blend-mode: screen;
+  }
+  .cursor-trail {
+    position:fixed; width:36px; height:36px;
+    border-radius:50%; border:1.5px solid var(--teal);
+    pointer-events:none; z-index:9998;
+    transform:translate(-50%,-50%);
+    transition: left 0.12s ease, top 0.12s ease;
+    opacity:0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 60px;
+    background: linear-gradient(to bottom, rgba(8,14,16,0.95), transparent);
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.15rem; letter-spacing:0.04em; color:var(--white); }
+  .nav-logo span { color:var(--teal); }
+  .nav-links { display:flex; gap:36px; }
+  .nav-links a { font-family:'Space Mono',monospace; font-size:0.72rem; color:var(--white-dim); text-decoration:none; letter-spacing:0.1em; text-transform:uppercase; transition:color 0.2s; }
+  .nav-links a:hover { color:var(--teal); }
+
+  section { min-height:100vh; position:relative; overflow:hidden; }
+
+  /* ── HERO ── */
+  #hero { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:140px 40px 100px; }
+
+  .hero-grid-bg {
+    position:absolute; inset:0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:60px 60px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 80%);
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
+
+  .hero-orb { position:absolute; border-radius:50%; filter:blur(80px); animation:orbFloat 12s ease-in-out infinite; }
+  .orb1 { width:500px; height:500px; background:radial-gradient(circle, rgba(0,229,204,0.25), transparent 70%); top:-100px; left:-100px; animation-delay:0s; }
+  .orb2 { width:400px; height:400px; background:radial-gradient(circle, rgba(0,229,204,0.15), transparent 70%); bottom:-80px; right:-80px; animation-delay:-4s; }
+  .orb3 { width:250px; height:250px; background:radial-gradient(circle, rgba(0,180,160,0.2), transparent 70%); top:40%; left:60%; animation-delay:-8s; }
+  @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.05)} 66%{transform:translate(-20px,15px) scale(0.97)} }
+
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px; padding:6px 18px; border-radius:100px;
+    border:1px solid var(--border); background:var(--teal-faint);
+    font-family:'Space Mono',monospace; font-size:0.72rem; letter-spacing:0.12em;
+    color:var(--teal); text-transform:uppercase; margin-bottom:32px;
+    animation:fadeSlideDown 0.9s ease both;
+  }
+  .badge-dot { width:6px; height:6px; border-radius:50%; background:var(--teal); animation:blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .hero-title { font-family:'Syne',sans-serif; font-size:clamp(3.5rem,9vw,7.5rem); font-weight:800; line-height:0.95; letter-spacing:-0.03em; animation:fadeSlideDown 1s 0.15s ease both; }
+  .hero-title .accent { color:var(--teal); position:relative; }
+  .hero-title .accent::after { content:''; position:absolute; left:0; bottom:-4px; right:0; height:3px; background:linear-gradient(90deg, var(--teal), transparent); border-radius:2px; animation:lineGrow 1.2s 1.2s ease both; }
+  @keyframes lineGrow { from{transform:scaleX(0);transform-origin:left} to{transform:scaleX(1)} }
+
+  .hero-sub { font-size:1.15rem; font-weight:300; color:var(--white-dim); max-width:600px; line-height:1.7; margin:28px auto 48px; animation:fadeSlideDown 1s 0.3s ease both; }
+
+  .hero-cta-group { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; animation:fadeSlideDown 1s 0.5s ease both; }
+
+  .btn-primary {
+    padding:14px 36px; border-radius:4px; background:var(--teal); color:var(--dark);
+    font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.05em;
+    text-transform:uppercase; border:none; cursor:none; text-decoration:none;
+    position:relative; overflow:hidden; transition:transform 0.2s, box-shadow 0.2s;
+    box-shadow:0 0 24px rgba(0,229,204,0.4);
+  }
+  .btn-primary::before { content:''; position:absolute; inset:0; background:white; transform:translateX(-110%) skewX(-15deg); transition:transform 0.4s ease; opacity:0.15; }
+  .btn-primary:hover::before { transform:translateX(110%) skewX(-15deg); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 0 40px rgba(0,229,204,0.6); }
+
+  .btn-outline {
+    padding:14px 36px; border-radius:4px; background:transparent; color:var(--teal);
+    font-family:'Syne',sans-serif; font-weight:700; font-size:0.9rem; letter-spacing:0.05em;
+    text-transform:uppercase; border:1.5px solid var(--teal); cursor:none; text-decoration:none;
+    transition:background 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover { background:var(--teal-faint); transform:translateY(-2px); }
+
+  @keyframes fadeSlideDown { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
+
+  .scroll-hint {
+    position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--white-dim);
+    animation:fadeIn 1s 1.5s ease both;
+  }
+  .scroll-line { width:1px; height:50px; background:linear-gradient(to bottom, var(--teal), transparent); animation:scrollDrop 1.8s ease-in-out infinite; }
+  @keyframes scrollDrop { 0%{height:0;opacity:1} 60%{height:50px;opacity:1} 100%{height:50px;opacity:0} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ── PROBLEM ── */
+  #problem { background:var(--dark2); padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+
+  .section-label { font-family:'Space Mono',monospace; font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--teal); margin-bottom:16px; opacity:0; transform:translateY(20px); transition:opacity 0.6s, transform 0.6s; }
+  .section-label.visible { opacity:1; transform:translateY(0); }
+  .section-title { font-family:'Syne',sans-serif; font-size:clamp(2rem,4vw,3.2rem); font-weight:800; text-align:center; line-height:1.1; max-width:800px; opacity:0; transform:translateY(30px); transition:opacity 0.7s 0.1s, transform 0.7s 0.1s; }
+  .section-title.visible { opacity:1; transform:translateY(0); }
+
+  .problem-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:72px; max-width:1100px; width:100%; }
+  .problem-card { background:var(--dark3); border:1px solid var(--border); border-radius:8px; padding:36px 30px; position:relative; overflow:hidden; opacity:0; transform:translateY(40px); transition:opacity 0.6s, transform 0.6s, border-color 0.3s; }
+  .problem-card.visible { opacity:1; transform:translateY(0); }
+  .problem-card:hover { border-color:var(--teal); }
+  .problem-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--teal), transparent); transform:scaleX(0); transform-origin:left; transition:transform 0.4s ease; }
+  .problem-card:hover::before { transform:scaleX(1); }
+  .card-icon { font-size:2rem; margin-bottom:20px; filter:drop-shadow(0 0 8px var(--teal)); }
+  .card-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:12px; }
+  .card-text { font-size:0.9rem; color:var(--white-dim); line-height:1.7; }
+
+  /* ── SOLUTION ── */
+  #solution { padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .solution-layout { display:grid; grid-template-columns:1fr 1fr; gap:80px; max-width:1100px; width:100%; margin-top:72px; align-items:center; }
+  .solution-text h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.6rem; margin-bottom:20px; color:var(--teal); }
+  .solution-text p { font-size:0.95rem; color:var(--white-dim); line-height:1.75; margin-bottom:16px; }
+  .feature-list { margin-top:28px; display:flex; flex-direction:column; gap:14px; }
+  .feature-item { display:flex; align-items:flex-start; gap:14px; opacity:0; transform:translateX(-20px); transition:opacity 0.5s, transform 0.5s; }
+  .feature-item.visible { opacity:1; transform:translateX(0); }
+  .feature-icon { width:32px; height:32px; flex-shrink:0; border-radius:6px; background:var(--teal-faint); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:0.9rem; }
+  .feature-text { font-size:0.9rem; color:var(--white-dim); line-height:1.6; padding-top:4px; }
+  .feature-text strong { color:var(--white); }
+
+  .img-placeholder {
+    border-radius:10px; border:1.5px dashed var(--border); background:var(--teal-faint);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:40px; text-align:center; min-height:320px;
+    position:relative; overflow:hidden; opacity:0; transform:scale(0.95);
+    transition:opacity 0.7s, transform 0.7s;
+  }
+  .img-placeholder.visible { opacity:1; transform:scale(1); }
+  .img-placeholder::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(0,229,204,0.03) 20px, rgba(0,229,204,0.03) 21px); }
+  .placeholder-icon { font-size:2.5rem; opacity:0.5; }
+  .placeholder-title { font-family:'Syne',sans-serif; font-weight:700; font-size:0.95rem; color:var(--teal); opacity:0.8; }
+  .placeholder-desc { font-size:0.8rem; color:var(--white-dim); line-height:1.6; max-width:260px; font-family:'Space Mono',monospace; }
+
+  /* ── HOW ── */
+  #how { background:var(--dark2); padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .steps-row { display:flex; align-items:flex-start; gap:0; max-width:1100px; width:100%; margin-top:72px; position:relative; }
+  .steps-row::before { content:''; position:absolute; top:28px; left:calc(12.5% + 20px); right:calc(12.5% + 20px); height:1px; background:linear-gradient(90deg, transparent, var(--teal), var(--teal), transparent); }
+  .step { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 16px; opacity:0; transform:translateY(30px); transition:opacity 0.5s, transform 0.5s; }
+  .step.visible { opacity:1; transform:translateY(0); }
+  .step-num { width:56px; height:56px; border-radius:50%; background:var(--dark3); border:2px solid var(--teal); display:flex; align-items:center; justify-content:center; font-family:'Space Mono',monospace; font-size:0.85rem; color:var(--teal); font-weight:700; position:relative; z-index:1; box-shadow:0 0 20px rgba(0,229,204,0.25); transition:background 0.3s, box-shadow 0.3s; }
+  .step:hover .step-num { background:var(--teal-faint); box-shadow:0 0 30px rgba(0,229,204,0.5); }
+  .step-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin:20px 0 10px; }
+  .step-text { font-size:0.85rem; color:var(--white-dim); line-height:1.65; }
+
+  /* ── MODEL ── */
+  #model { padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .model-layout { display:grid; grid-template-columns:1fr 1fr; gap:80px; max-width:1100px; width:100%; margin-top:72px; align-items:start; }
+  .arch-box { background:var(--dark3); border:1px solid var(--border); border-radius:10px; padding:36px; opacity:0; transform:translateX(-30px); transition:opacity 0.7s, transform 0.7s; }
+  .arch-box.visible { opacity:1; transform:translateX(0); }
+  .arch-box h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; color:var(--teal); margin-bottom:8px; }
+  .arch-note { font-size:0.78rem; font-family:'Space Mono',monospace; line-height:1.6; margin-bottom:20px; padding:10px 14px; border-radius:6px; background:rgba(255,200,0,0.04); border:1px solid rgba(255,200,0,0.15); color:rgba(255,220,80,0.8); }
+  .arch-layers { display:flex; flex-direction:column; gap:10px; }
+  .layer { padding:12px 16px; border-radius:6px; background:var(--dark4); border:1px solid var(--border); font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--white-dim); display:flex; justify-content:space-between; align-items:center; transition:border-color 0.3s, transform 0.3s; cursor:default; }
+  .layer:hover { border-color:var(--teal); transform:translateX(4px); }
+  .layer-badge { padding:3px 8px; border-radius:100px; background:var(--teal-faint); border:1px solid var(--border); color:var(--teal); font-size:0.68rem; }
+
+  .metrics-side { opacity:0; transform:translateX(30px); transition:opacity 0.7s, transform 0.7s; }
+  .metrics-side.visible { opacity:1; transform:translateX(0); }
+  .metrics-side h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; color:var(--teal); margin-bottom:28px; }
+  .metric-item { margin-bottom:28px; }
+  .metric-header { display:flex; justify-content:space-between; margin-bottom:10px; }
+  .metric-name { font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--white-dim); }
+  .metric-value { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--teal); }
+  .metric-bar { height:6px; border-radius:100px; background:var(--dark4); overflow:hidden; }
+  .metric-fill { height:100%; border-radius:100px; background:linear-gradient(90deg, var(--teal-dim), var(--teal)); width:0; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); box-shadow:0 0 10px rgba(0,229,204,0.5); }
+
+  /* ── RESULTS ── */
+  #results { background:var(--dark2); padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; max-width:1100px; width:100%; margin-top:72px; }
+  .stat-card { background:var(--dark3); border:1px solid var(--border); border-radius:10px; padding:40px 24px; text-align:center; position:relative; overflow:hidden; opacity:0; transform:translateY(30px) scale(0.97); transition:opacity 0.5s, transform 0.5s, border-color 0.3s; }
+  .stat-card.visible { opacity:1; transform:translateY(0) scale(1); }
+  .stat-card:hover { border-color:var(--teal); }
+  .stat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:linear-gradient(90deg, transparent, var(--teal), transparent); opacity:0; transition:opacity 0.3s; }
+  .stat-card:hover::after { opacity:1; }
+  .stat-num { font-family:'Syne',sans-serif; font-weight:800; font-size:3rem; color:var(--teal); line-height:1; margin-bottom:12px; text-shadow:0 0 30px rgba(0,229,204,0.5); }
+  .stat-label { font-family:'Space Mono',monospace; font-size:0.75rem; color:var(--white-dim); letter-spacing:0.1em; text-transform:uppercase; }
+
+  .results-visuals { display:grid; grid-template-columns:1fr 1fr; gap:28px; max-width:1100px; width:100%; margin-top:60px; }
+  .big-placeholder { min-height:380px; }
+
+  /* ── USE CASES ── */
+  #usecases { padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .cases-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; max-width:1100px; width:100%; margin-top:72px; }
+  .case-card { background:var(--dark3); border:1px solid var(--border); border-radius:10px; overflow:hidden; opacity:0; transform:translateY(40px); transition:opacity 0.6s, transform 0.6s, border-color 0.3s; }
+  .case-card.visible { opacity:1; transform:translateY(0); }
+  .case-card:hover { border-color:var(--teal); }
+  .case-img { min-height:200px; }
+  .case-body { padding:28px; }
+  .case-tag { display:inline-block; padding:4px 12px; border-radius:100px; background:var(--teal-faint); border:1px solid var(--border); font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--teal); letter-spacing:0.1em; margin-bottom:14px; }
+  .case-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:10px; }
+  .case-text { font-size:0.88rem; color:var(--white-dim); line-height:1.65; }
+
+  /* ── TEAM ── */
+  #team { background:var(--dark2); padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .team-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; max-width:1100px; width:100%; margin-top:72px; }
+  .team-card { background:var(--dark3); border:1px solid var(--border); border-radius:10px; overflow:hidden; text-align:center; padding-bottom:28px; opacity:0; transform:translateY(30px); transition:opacity 0.5s, transform 0.5s, border-color 0.3s; }
+  .team-card.visible { opacity:1; transform:translateY(0); }
+  .team-card:hover { border-color:var(--teal); }
+  .team-photo { min-height:160px; border-bottom:1px solid var(--border); margin-bottom:22px; }
+  .team-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:6px; }
+  .team-role { font-family:'Space Mono',monospace; font-size:0.72rem; color:var(--teal); letter-spacing:0.08em; }
+
+  /* ── ROADMAP ── */
+  #roadmap { padding:120px 60px; display:flex; flex-direction:column; align-items:center; }
+  .timeline { max-width:800px; width:100%; margin-top:72px; position:relative; }
+  .timeline::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:linear-gradient(to bottom, transparent, var(--teal) 10%, var(--teal) 90%, transparent); transform:translateX(-50%); }
+  .tl-item { display:flex; gap:32px; margin-bottom:48px; opacity:0; transition:opacity 0.6s, transform 0.6s; }
+  .tl-item:nth-child(odd) { flex-direction:row; transform:translateX(-30px); }
+  .tl-item:nth-child(even) { flex-direction:row-reverse; transform:translateX(30px); }
+  .tl-item.visible { opacity:1; transform:translateX(0); }
+  .tl-content { flex:1; background:var(--dark3); border:1px solid var(--border); border-radius:8px; padding:24px 28px; transition:border-color 0.3s; }
+  .tl-content:hover { border-color:var(--teal); }
+  .tl-dot { width:14px; height:14px; border-radius:50%; background:var(--teal); flex-shrink:0; margin-top:20px; position:relative; z-index:1; box-shadow:0 0 12px rgba(0,229,204,0.6); align-self:flex-start; }
+  .tl-phase { font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--teal); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; }
+  .tl-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:10px; }
+  .tl-text { font-size:0.88rem; color:var(--white-dim); line-height:1.65; }
+
+  /* ── CTA ── */
+  #cta { padding:140px 60px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; min-height:60vh; }
+  .cta-bg { position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,229,204,0.1), transparent 70%); animation:ctaPulse 6s ease-in-out infinite; }
+  @keyframes ctaPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  .cta-title { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(2.5rem,6vw,5rem); line-height:1.05; margin-bottom:28px; opacity:0; transform:translateY(30px); transition:opacity 0.7s, transform 0.7s; }
+  .cta-title.visible { opacity:1; transform:translateY(0); }
+  .cta-sub { font-size:1.1rem; color:var(--white-dim); max-width:500px; line-height:1.7; margin-bottom:48px; opacity:0; transition:opacity 0.7s 0.15s, transform 0.7s 0.15s; transform:translateY(20px); }
+  .cta-sub.visible { opacity:1; transform:translateY(0); }
+  .cta-buttons { opacity:0; transform:translateY(20px); transition:opacity 0.7s 0.3s, transform 0.7s 0.3s; }
+  .cta-buttons.visible { opacity:1; transform:translateY(0); }
+
+  /* FOOTER */
+  footer { background:var(--dark2); border-top:1px solid var(--border); padding:40px 60px; display:flex; align-items:center; justify-content:space-between; }
+  .footer-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; letter-spacing:0.04em; }
+  .footer-logo span { color:var(--teal); }
+  .footer-copy { font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--white-dim); letter-spacing:0.08em; }
+
+  body::after { content:''; position:fixed; inset:0; z-index:9997; pointer-events:none; background:repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px); }
+
+  @media(max-width:900px){
+    .problem-grid,.stats-grid,.team-grid { grid-template-columns:1fr 1fr; }
+    .cases-grid { grid-template-columns:1fr; }
+    .solution-layout,.model-layout,.results-visuals { grid-template-columns:1fr; gap:40px; }
+    .steps-row { flex-direction:column; }
+    .steps-row::before { display:none; }
+    nav { padding:16px 24px; }
+    #hero,#problem,#solution,#how,#model,#results,#usecases,#team,#roadmap,#cta { padding-left:24px; padding-right:24px; }
+    .timeline::before { left:24px; }
+    .tl-item,.tl-item:nth-child(even) { flex-direction:row; transform:translateX(-20px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<nav>
+  <div class="nav-logo">Homemade<span>AI</span></div>
+  <div class="nav-links">
+    <a href="#problem">Проблема</a>
+    <a href="#solution">Решение</a>
+    <a href="#model">Модель</a>
+    <a href="#results">Результаты</a>
+    <a href="#cta">Контакт</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+  <div class="hero-badge"><span class="badge-dot"></span>Computer Vision · YOLOv8-based Detection</div>
+  <h1 class="hero-title">e<span class="accent">Vident</span></h1>
+  <p class="hero-sub">Модель детекции объектов на базе YOLO, разработанная Homemade AI.<br>Обучена на кастомном датасете, оптимизирована под задачи реального мира.</p>
+  <div class="hero-cta-group">
+    <a href="#model" class="btn-primary">Посмотреть модель</a>
+    <a href="#results" class="btn-outline">Метрики</a>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div>Листайте вниз</div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-label">01 — Проблема</div>
+  <h2 class="section-title">Задача, которую мы решали</h2>
+  <div class="problem-grid">
+    <div class="problem-card" style="transition-delay:0s">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Скорость vs точность</div>
+      <p class="card-text">Большинство open-source детекторов дают приемлемую точность только при высоком вычислительном бюджете. Нужен был баланс для работы без дорогого GPU.</p>
+    </div>
+    <div class="problem-card" style="transition-delay:0.12s">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Специфика данных</div>
+      <p class="card-text">Стандартные предобученные веса на COCO не переносятся напрямую на узкодоменные задачи — потребовалось обучение на собственном датасете.</p>
+    </div>
+    <div class="problem-card" style="transition-delay:0.24s">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Recall vs Precision</div>
+      <p class="card-text">В целевой задаче пропуск объекта хуже ложной тревоги, поэтому конфигурация модели смещена в сторону высокого recall при сохранении приемлемой точности.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="section-label">02 — Решение</div>
+  <h2 class="section-title">eVident: детектор на базе YOLO</h2>
+  <div class="solution-layout">
+    <div class="solution-text">
+      <h3>Что представляет собой модель</h3>
+      <p>eVident — модель детекции объектов, разработанная <strong>Homemade AI</strong>. За основу взят алгоритм YOLOv8s; модель дообучена на размеченном датасете под конкретную прикладную задачу.</p>
+      <p>Весь пайплайн — от разметки до экспорта — реализован командой самостоятельно.</p>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">🧠</div>
+          <div class="feature-text"><strong>Базовая архитектура:</strong> YOLOv8s (Ultralytics). Детали компонентов уточняются — см. раздел «Архитектура».</div>
+        </div>
+        <div class="feature-item" style="transition-delay:0.1s">
+          <div class="feature-icon">📂</div>
+          <div class="feature-text"><strong>Датасет:</strong> собственная разметка, аугментации (flip, mosaic, HSV-shift). Объём и классы — по запросу.</div>
+        </div>
+        <div class="feature-item" style="transition-delay:0.2s">
+          <div class="feature-icon">⚙️</div>
+          <div class="feature-text"><strong>Обучение:</strong> SGD + cosine LR decay, early stopping по val mAP50.</div>
+        </div>
+        <div class="feature-item" style="transition-delay:0.3s">
+          <div class="feature-icon">📤</div>
+          <div class="feature-text"><strong>Экспорт:</strong> PyTorch .pt, ONNX. TensorRT — в планах.</div>
+        </div>
+      </div>
+    </div>
+    <div class="img-placeholder">
+      <div class="placeholder-icon">🖼️</div>
+      <div class="placeholder-title">Схема архитектуры eVident</div>
+      <div class="placeholder-desc">Рекомендуется: диаграмма сети (backbone → neck → head). Уточните компоненты в проектном диалоге перед добавлением. PNG/SVG 800×500 px</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="section-label">03 — Как это работает</div>
+  <h2 class="section-title">Пайплайн инференса</h2>
+  <div class="steps-row">
+    <div class="step" style="transition-delay:0s">
+      <div class="step-num">01</div>
+      <div class="step-title">Захват кадра</div>
+      <p class="step-text">Видеопоток или изображение поступает в пайплайн обработки.</p>
+    </div>
+    <div class="step" style="transition-delay:0.12s">
+      <div class="step-num">02</div>
+      <div class="step-title">Препроцессинг</div>
+      <p class="step-text">Нормализация, ресайз и letter-boxing для стандартного входа 640×640.</p>
+    </div>
+    <div class="step" style="transition-delay:0.24s">
+      <div class="step-num">03</div>
+      <div class="step-title">Инференс eVident</div>
+      <p class="step-text">Backbone извлекает признаки, neck агрегирует, head предсказывает боксы и классы.</p>
+    </div>
+    <div class="step" style="transition-delay:0.36s">
+      <div class="step-num">04</div>
+      <div class="step-title">NMS & вывод</div>
+      <p class="step-text">Non-Maximum Suppression фильтрует дубликаты, результат передаётся downstream.</p>
+    </div>
+    <div class="step" style="transition-delay:0.48s">
+      <div class="step-num">05</div>
+      <div class="step-title">Action / API</div>
+      <p class="step-text">Детекции поступают в бизнес-логику или REST/gRPC API клиента.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL -->
+<section id="model">
+  <div class="section-label">04 — Модель</div>
+  <h2 class="section-title">Архитектура и метрики eVident</h2>
+  <div class="model-layout">
+    <div class="arch-box">
+      <h3>Архитектурный стек</h3>
+      <div class="arch-note">⚠ Данные ниже — типичный стек YOLOv8s. Точную конфигурацию eVident уточните в проектном диалоге перед публикацией.</div>
+      <div class="arch-layers">
+        <div class="layer">Input — 640×640×3 <span class="layer-badge">entry</span></div>
+        <div class="layer">CSP Backbone <span class="layer-badge">backbone</span></div>
+        <div class="layer">SPPF <span class="layer-badge">backbone</span></div>
+        <div class="layer">PAN-FPN Neck <span class="layer-badge">neck</span></div>
+        <div class="layer">Decoupled Head ×3 <span class="layer-badge">head</span></div>
+        <div class="layer">DFL + CIoU Loss <span class="layer-badge">loss</span></div>
+        <div class="layer">NMS → Boxes + Scores <span class="layer-badge">output</span></div>
+      </div>
+    </div>
+    <div class="metrics-side">
+      <h3>Производительность модели</h3>
+      <div class="metric-item">
+        <div class="metric-header"><span class="metric-name">mAP@50</span><span class="metric-value">84.0%</span></div>
+        <div class="metric-bar"><div class="metric-fill" data-width="84"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-header"><span class="metric-name">mAP@50:95</span><span class="metric-value">42.5%</span></div>
+        <div class="metric-bar"><div class="metric-fill" data-width="42.5"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-header"><span class="metric-name">Recall</span><span class="metric-value">85.0%</span></div>
+        <div class="metric-bar"><div class="metric-fill" data-width="85"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-header"><span class="metric-name">Accuracy</span><span class="metric-value">83.0%</span></div>
+        <div class="metric-bar"><div class="metric-fill" data-width="83"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="section-label">05 — Результаты</div>
+  <h2 class="section-title">Метрики на валидационной выборке</h2>
+  <div class="stats-grid">
+    <div class="stat-card" style="transition-delay:0s"><div class="stat-num" data-count="84">0</div><div class="stat-label">mAP@50, %</div></div>
+    <div class="stat-card" style="transition-delay:0.1s"><div class="stat-num" data-count="85">0</div><div class="stat-label">Recall, %</div></div>
+    <div class="stat-card" style="transition-delay:0.2s"><div class="stat-num" data-count="83">0</div><div class="stat-label">Accuracy, %</div></div>
+    <div class="stat-card" style="transition-delay:0.3s"><div class="stat-num" data-count="42">0</div><div class="stat-label">mAP@50:95, %</div></div>
+  </div>
+  <div class="results-visuals">
+    <div class="img-placeholder big-placeholder">
+      <div class="placeholder-icon">📊</div>
+      <div class="placeholder-title">Кривые обучения</div>
+      <div class="placeholder-desc">Loss / mAP по эпохам. Train/val loss и mAP50 в одной координатной сетке. PNG/SVG 900×400 px</div>
+    </div>
+    <div class="img-placeholder big-placeholder">
+      <div class="placeholder-icon">🔍</div>
+      <div class="placeholder-title">Confusion Matrix</div>
+      <div class="placeholder-desc">Матрица ошибок по классам. Визуализирует recall и precision для каждой категории объектов. PNG 600×600 px</div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div class="section-label">06 — Применения</div>
+  <h2 class="section-title">Где работает eVident</h2>
+  <div class="cases-grid">
+    <div class="case-card" style="transition-delay:0s">
+      <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
+        <div class="placeholder-icon">🏭</div>
+        <div class="placeholder-title">Промышленность</div>
+        <div class="placeholder-desc">Пример: кадр с конвейера, задетектированные дефекты. 600×300 px</div>
+      </div>
+      <div class="case-body">
+        <span class="case-tag">Manufacturing</span>
+        <div class="case-title">Контроль качества</div>
+        <p class="case-text">Визуальный контроль на производственных линиях. Детекция дефектов без остановки конвейера.</p>
+      </div>
+    </div>
+    <div class="case-card" style="transition-delay:0.12s">
+      <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
+        <div class="placeholder-icon">🛡️</div>
+        <div class="placeholder-title">Безопасность</div>
+        <div class="placeholder-desc">Пример: CCTV-кадр с выделенными людьми / объектами. 600×300 px</div>
+      </div>
+      <div class="case-body">
+        <span class="case-tag">Security</span>
+        <div class="case-title">Видеонаблюдение</div>
+        <p class="case-text">Охрана периметра, определение нежелательных объектов, подсчёт людей в публичных зонах.</p>
+      </div>
+    </div>
+    <div class="case-card" style="transition-delay:0.24s">
+      <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
+        <div class="placeholder-icon">🚗</div>
+        <div class="placeholder-title">Транспорт</div>
+        <div class="placeholder-desc">Пример: дорожная сцена, детекция авто / пешеходов. 600×300 px</div>
+      </div>
+      <div class="case-body">
+        <span class="case-tag">Automotive</span>
+        <div class="case-title">ADAS & Smart City</div>
+        <p class="case-text">Детекция участников дорожного движения для систем помощи водителю и умных светофоров.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="section-label">07 — Команда</div>
+  <h2 class="section-title">Команда</h2>
+  <div class="team-grid">
+    <div class="team-card" style="transition-delay:0s">
+      <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
+        <div class="placeholder-icon">👤</div>
+        <div class="placeholder-desc">Фото: CEO. 300×200 px</div>
+      </div>
+      <div class="team-name">Имя Фамилия</div>
+      <div class="team-role">CEO & Co-founder</div>
+    </div>
+    <div class="team-card" style="transition-delay:0.1s">
+      <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
+        <div class="placeholder-icon">👤</div>
+        <div class="placeholder-desc">Фото: ML Lead. 300×200 px</div>
+      </div>
+      <div class="team-name">Имя Фамилия</div>
+      <div class="team-role">ML Lead</div>
+    </div>
+    <div class="team-card" style="transition-delay:0.2s">
+      <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
+        <div class="placeholder-icon">👤</div>
+        <div class="placeholder-desc">Фото: CV Engineer. 300×200 px</div>
+      </div>
+      <div class="team-name">Имя Фамилия</div>
+      <div class="team-role">CV Engineer</div>
+    </div>
+    <div class="team-card" style="transition-delay:0.3s">
+      <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
+        <div class="placeholder-icon">👤</div>
+        <div class="placeholder-desc">Фото: MLOps / BizDev. 300×200 px</div>
+      </div>
+      <div class="team-name">Имя Фамилия</div>
+      <div class="team-role">MLOps / BizDev</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-label">08 — Дорожная карта</div>
+  <h2 class="section-title">Что дальше</h2>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-content">
+        <div class="tl-phase">Q1 2025 — Завершено</div>
+        <div class="tl-title">MVP: eVident v1.0</div>
+        <p class="tl-text">Разметка датасета, обучение модели на базе YOLOv8s, валидация: mAP50 = 84%.</p>
+      </div>
+      <div class="tl-dot"></div>
+      <div style="flex:1"></div>
+    </div>
+    <div class="tl-item">
+      <div style="flex:1"></div>
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-phase">Q2 2025 — В процессе</div>
+        <div class="tl-title">Edge-деплой & API</div>
+        <p class="tl-text">ONNX-экспорт, REST API, тестирование на целевом железе.</p>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-content">
+        <div class="tl-phase">Q3 2025 — Планируется</div>
+        <div class="tl-title">Первые пилоты</div>
+        <p class="tl-text">Запуск пилотных проектов в производственных сценариях. Сбор обратной связи, дообучение.</p>
+      </div>
+      <div class="tl-dot"></div>
+      <div style="flex:1"></div>
+    </div>
+    <div class="tl-item">
+      <div style="flex:1"></div>
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-phase">Q4 2025 — Цель</div>
+        <div class="tl-title">eVident v2.0 + SaaS</div>
+        <p class="tl-text">Мультиклассовая специализация, no-code платформа для дообучения, выход на B2B-рынок.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <h2 class="cta-title">Поговорим об<br><span style="color:var(--teal)">eVident</span>?</h2>
+  <p class="cta-sub">Готовы показать модель в деле и обсудить вашу задачу.</p>
+  <div class="cta-buttons">
+    <a href="mailto:hello@homemade.ai" class="btn-primary">Написать нам</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Homemade<span>AI</span></div>
+  <div class="footer-copy">© 2025 Homemade AI · eVident · All rights reserved</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursorTrail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+function animTrail(){
+  tx+=(mx-tx)*0.12; ty+=(my-ty)*0.12;
+  trail.style.left=tx+'px'; trail.style.top=ty+'px';
+  requestAnimationFrame(animTrail);
+}
+animTrail();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='20px'; cursor.style.height='20px'; cursor.style.opacity='0.6'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='12px'; cursor.style.height='12px'; cursor.style.opacity='1'; });
+});
+
+// SCROLL REVEAL
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.15});
+document.querySelectorAll('.section-label,.section-title,.problem-card,.feature-item,.img-placeholder,.arch-box,.metrics-side,.stat-card,.case-card,.team-card,.tl-item,.step,.cta-title,.cta-sub,.cta-buttons').forEach(el=>io.observe(el));
+
+// COUNTER ANIMATION
+const counterObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target, target=parseInt(el.getAttribute('data-count'));
+    let start=0;
+    const step=ts=>{ if(!start)start=ts; const prog=Math.min((ts-start)/1800,1), ease=1-Math.pow(1-prog,3); el.textContent=Math.floor(ease*target); if(prog<1)requestAnimationFrame(step); else el.textContent=target; };
+    requestAnimationFrame(step);
+    counterObs.unobserve(el);
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-count]').forEach(el=>counterObs.observe(el));
+
+// METRIC BARS
+const barObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    e.target.querySelectorAll('.metric-fill').forEach(f=>{ setTimeout(()=>{ f.style.width=f.getAttribute('data-width')+'%'; },200); });
+    barObs.unobserve(e.target);
+  });
+},{threshold:0.3});
+document.querySelectorAll('.metrics-side').forEach(el=>barObs.observe(el));
+
+// PARTICLES
+(function(){
+  const canvas=document.createElement('canvas');
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.5';
+  document.getElementById('hero').appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  let W,H; const pts=[];
+  function resize(){ W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; }
+  resize(); window.addEventListener('resize',resize);
+  for(let i=0;i<70;i++) pts.push({x:Math.random()*2000,y:Math.random()*900,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:Math.random()*1.5+0.5});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='rgba(0,229,204,0.6)'; ctx.fill();
+    });
+    pts.forEach((a,i)=>{ for(let j=i+1;j<pts.length;j++){ const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y); if(d<120){ ctx.beginPath(); ctx.strokeStyle=`rgba(0,229,204,${0.12*(1-d/120)})`; ctx.lineWidth=0.6; ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } } });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
