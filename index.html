@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -301,11 +301,11 @@
 <nav>
   <div class="nav-logo">Homemade<span>AI</span></div>
   <div class="nav-links">
-    <a href="#problem">Проблема</a>
-    <a href="#solution">Решение</a>
-    <a href="#model">Модель</a>
-    <a href="#results">Результаты</a>
-    <a href="#cta">Контакт</a>
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#model">Model</a>
+    <a href="#results">Results</a>
+    <a href="#cta">Contact</a>
   </div>
 </nav>
 
@@ -317,114 +317,114 @@
   <div class="hero-orb orb3"></div>
   <div class="hero-badge"><span class="badge-dot"></span>Computer Vision · YOLOv8-based Detection</div>
   <h1 class="hero-title">e<span class="accent">Vident</span></h1>
-  <p class="hero-sub">Модель детекции объектов на базе YOLO, разработанная Homemade AI.<br>Обучена на кастомном датасете, оптимизирована под задачи реального мира.</p>
+  <p class="hero-sub">An object detection model built on YOLO, developed by Homemade AI.<br>Trained on a custom dataset, optimised for real-world tasks.</p>
   <div class="hero-cta-group">
-    <a href="#model" class="btn-primary">Посмотреть модель</a>
-    <a href="#results" class="btn-outline">Метрики</a>
+    <a href="#model" class="btn-primary">View the model</a>
+    <a href="#results" class="btn-outline">Metrics</a>
   </div>
-  <div class="scroll-hint"><div class="scroll-line"></div>Листайте вниз</div>
+  <div class="scroll-hint"><div class="scroll-line"></div>Scroll down</div>
 </section>
 
 <!-- PROBLEM -->
 <section id="problem">
-  <div class="section-label">01 — Проблема</div>
-  <h2 class="section-title">Задача, которую мы решали</h2>
+  <div class="section-label">01 — Problem</div>
+  <h2 class="section-title">The challenge we set out to solve</h2>
   <div class="problem-grid">
     <div class="problem-card" style="transition-delay:0s">
       <div class="card-icon">⚡</div>
-      <div class="card-title">Скорость vs точность</div>
-      <p class="card-text">Большинство open-source детекторов дают приемлемую точность только при высоком вычислительном бюджете. Нужен был баланс для работы без дорогого GPU.</p>
+      <div class="card-title">Speed vs. accuracy</div>
+      <p class="card-text">Most open-source detectors achieve acceptable accuracy only with a high compute budget. We needed a balance that works without expensive GPUs.</p>
     </div>
     <div class="problem-card" style="transition-delay:0.12s">
       <div class="card-icon">📦</div>
-      <div class="card-title">Специфика данных</div>
-      <p class="card-text">Стандартные предобученные веса на COCO не переносятся напрямую на узкодоменные задачи — потребовалось обучение на собственном датасете.</p>
+      <div class="card-title">Domain-specific data</div>
+      <p class="card-text">Standard COCO-pretrained weights do not transfer directly to narrow-domain tasks — training on a proprietary dataset was required.</p>
     </div>
     <div class="problem-card" style="transition-delay:0.24s">
       <div class="card-icon">🎯</div>
-      <div class="card-title">Recall vs Precision</div>
-      <p class="card-text">В целевой задаче пропуск объекта хуже ложной тревоги, поэтому конфигурация модели смещена в сторону высокого recall при сохранении приемлемой точности.</p>
+      <div class="card-title">Recall vs. Precision</div>
+      <p class="card-text">In the target task, missing an object is worse than a false alarm, so the model is configured to favour high recall while keeping precision at an acceptable level.</p>
     </div>
   </div>
 </section>
 
 <!-- SOLUTION -->
 <section id="solution">
-  <div class="section-label">02 — Решение</div>
-  <h2 class="section-title">eVident: детектор на базе YOLO</h2>
+  <div class="section-label">02 — Solution</div>
+  <h2 class="section-title">eVident: a YOLO-based detector</h2>
   <div class="solution-layout">
     <div class="solution-text">
-      <h3>Что представляет собой модель</h3>
-      <p>eVident — модель детекции объектов, разработанная <strong>Homemade AI</strong>. За основу взят алгоритм YOLOv8s; модель дообучена на размеченном датасете под конкретную прикладную задачу.</p>
-      <p>Весь пайплайн — от разметки до экспорта — реализован командой самостоятельно.</p>
+      <h3>What the model is</h3>
+      <p>eVident is an object detection model developed by <strong>Homemade AI</strong>. It is built on top of the YOLOv8s algorithm and fine-tuned on a labelled dataset for a specific applied task.</p>
+      <p>The entire pipeline — from annotation to export — was implemented in-house by the team.</p>
       <div class="feature-list">
         <div class="feature-item">
           <div class="feature-icon">🧠</div>
-          <div class="feature-text"><strong>Базовая архитектура:</strong> YOLOv8s (Ultralytics). Детали компонентов уточняются — см. раздел «Архитектура».</div>
+          <div class="feature-text"><strong>Base architecture:</strong> YOLOv8s (Ultralytics). Component details are being verified — see the Architecture section.</div>
         </div>
         <div class="feature-item" style="transition-delay:0.1s">
           <div class="feature-icon">📂</div>
-          <div class="feature-text"><strong>Датасет:</strong> собственная разметка, аугментации (flip, mosaic, HSV-shift). Объём и классы — по запросу.</div>
+          <div class="feature-text"><strong>Dataset:</strong> proprietary annotation, augmentations (flip, mosaic, HSV-shift). Volume and classes available on request.</div>
         </div>
         <div class="feature-item" style="transition-delay:0.2s">
           <div class="feature-icon">⚙️</div>
-          <div class="feature-text"><strong>Обучение:</strong> SGD + cosine LR decay, early stopping по val mAP50.</div>
+          <div class="feature-text"><strong>Training:</strong> SGD + cosine LR decay, early stopping on val mAP50.</div>
         </div>
         <div class="feature-item" style="transition-delay:0.3s">
           <div class="feature-icon">📤</div>
-          <div class="feature-text"><strong>Экспорт:</strong> PyTorch .pt, ONNX. TensorRT — в планах.</div>
+          <div class="feature-text"><strong>Export:</strong> PyTorch .pt, ONNX. TensorRT — planned.</div>
         </div>
       </div>
     </div>
     <div class="img-placeholder">
       <div class="placeholder-icon">🖼️</div>
-      <div class="placeholder-title">Схема архитектуры eVident</div>
-      <div class="placeholder-desc">Рекомендуется: диаграмма сети (backbone → neck → head). Уточните компоненты в проектном диалоге перед добавлением. PNG/SVG 800×500 px</div>
+      <div class="placeholder-title">eVident architecture diagram</div>
+      <div class="placeholder-desc">Recommended: network diagram (backbone → neck → head). Verify components in the project thread before adding. PNG/SVG 800×500 px</div>
     </div>
   </div>
 </section>
 
 <!-- HOW -->
 <section id="how">
-  <div class="section-label">03 — Как это работает</div>
-  <h2 class="section-title">Пайплайн инференса</h2>
+  <div class="section-label">03 — How it works</div>
+  <h2 class="section-title">Inference pipeline</h2>
   <div class="steps-row">
     <div class="step" style="transition-delay:0s">
       <div class="step-num">01</div>
-      <div class="step-title">Захват кадра</div>
-      <p class="step-text">Видеопоток или изображение поступает в пайплайн обработки.</p>
+      <div class="step-title">Frame capture</div>
+      <p class="step-text">A video stream or image enters the processing pipeline.</p>
     </div>
     <div class="step" style="transition-delay:0.12s">
       <div class="step-num">02</div>
-      <div class="step-title">Препроцессинг</div>
-      <p class="step-text">Нормализация, ресайз и letter-boxing для стандартного входа 640×640.</p>
+      <div class="step-title">Pre-processing</div>
+      <p class="step-text">Normalisation, resize, and letter-boxing to the standard 640×640 input.</p>
     </div>
     <div class="step" style="transition-delay:0.24s">
       <div class="step-num">03</div>
-      <div class="step-title">Инференс eVident</div>
-      <p class="step-text">Backbone извлекает признаки, neck агрегирует, head предсказывает боксы и классы.</p>
+      <div class="step-title">eVident inference</div>
+      <p class="step-text">Backbone extracts features, neck aggregates them, head predicts boxes and classes.</p>
     </div>
     <div class="step" style="transition-delay:0.36s">
       <div class="step-num">04</div>
-      <div class="step-title">NMS & вывод</div>
-      <p class="step-text">Non-Maximum Suppression фильтрует дубликаты, результат передаётся downstream.</p>
+      <div class="step-title">NMS & output</div>
+      <p class="step-text">Non-Maximum Suppression filters duplicates; the result is passed downstream.</p>
     </div>
     <div class="step" style="transition-delay:0.48s">
       <div class="step-num">05</div>
       <div class="step-title">Action / API</div>
-      <p class="step-text">Детекции поступают в бизнес-логику или REST/gRPC API клиента.</p>
+      <p class="step-text">Detections feed into business logic or the client's REST/gRPC API.</p>
     </div>
   </div>
 </section>
 
 <!-- MODEL -->
 <section id="model">
-  <div class="section-label">04 — Модель</div>
-  <h2 class="section-title">Архитектура и метрики eVident</h2>
+  <div class="section-label">04 — Model</div>
+  <h2 class="section-title">eVident architecture & metrics</h2>
   <div class="model-layout">
     <div class="arch-box">
-      <h3>Архитектурный стек</h3>
-      <div class="arch-note">⚠ Данные ниже — типичный стек YOLOv8s. Точную конфигурацию eVident уточните в проектном диалоге перед публикацией.</div>
+      <h3>Architecture stack</h3>
+      <div class="arch-note">⚠ The data below reflects the typical YOLOv8s stack. Verify the exact eVident configuration in the project thread before publishing.</div>
       <div class="arch-layers">
         <div class="layer">Input — 640×640×3 <span class="layer-badge">entry</span></div>
         <div class="layer">CSP Backbone <span class="layer-badge">backbone</span></div>
@@ -436,7 +436,7 @@
       </div>
     </div>
     <div class="metrics-side">
-      <h3>Производительность модели</h3>
+      <h3>Model performance</h3>
       <div class="metric-item">
         <div class="metric-header"><span class="metric-name">mAP@50</span><span class="metric-value">84.0%</span></div>
         <div class="metric-bar"><div class="metric-fill" data-width="84"></div></div>
@@ -459,8 +459,8 @@
 
 <!-- RESULTS -->
 <section id="results">
-  <div class="section-label">05 — Результаты</div>
-  <h2 class="section-title">Метрики на валидационной выборке</h2>
+  <div class="section-label">05 — Results</div>
+  <h2 class="section-title">Metrics on the validation set</h2>
   <div class="stats-grid">
     <div class="stat-card" style="transition-delay:0s"><div class="stat-num" data-count="84">0</div><div class="stat-label">mAP@50, %</div></div>
     <div class="stat-card" style="transition-delay:0.1s"><div class="stat-num" data-count="85">0</div><div class="stat-label">Recall, %</div></div>
@@ -470,56 +470,56 @@
   <div class="results-visuals">
     <div class="img-placeholder big-placeholder">
       <div class="placeholder-icon">📊</div>
-      <div class="placeholder-title">Кривые обучения</div>
-      <div class="placeholder-desc">Loss / mAP по эпохам. Train/val loss и mAP50 в одной координатной сетке. PNG/SVG 900×400 px</div>
+      <div class="placeholder-title">Training curves</div>
+      <div class="placeholder-desc">Loss / mAP per epoch. Train/val loss and mAP50 on a single chart. PNG/SVG 900×400 px</div>
     </div>
     <div class="img-placeholder big-placeholder">
       <div class="placeholder-icon">🔍</div>
       <div class="placeholder-title">Confusion Matrix</div>
-      <div class="placeholder-desc">Матрица ошибок по классам. Визуализирует recall и precision для каждой категории объектов. PNG 600×600 px</div>
+      <div class="placeholder-desc">Per-class error matrix. Shows recall and precision for each object category. PNG 600×600 px</div>
     </div>
   </div>
 </section>
 
 <!-- USE CASES -->
 <section id="usecases">
-  <div class="section-label">06 — Применения</div>
-  <h2 class="section-title">Где работает eVident</h2>
+  <div class="section-label">06 — Use cases</div>
+  <h2 class="section-title">Where eVident runs</h2>
   <div class="cases-grid">
     <div class="case-card" style="transition-delay:0s">
       <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
         <div class="placeholder-icon">🏭</div>
-        <div class="placeholder-title">Промышленность</div>
-        <div class="placeholder-desc">Пример: кадр с конвейера, задетектированные дефекты. 600×300 px</div>
+        <div class="placeholder-title">Manufacturing</div>
+        <div class="placeholder-desc">Example: conveyor frame with detected defects. 600×300 px</div>
       </div>
       <div class="case-body">
         <span class="case-tag">Manufacturing</span>
-        <div class="case-title">Контроль качества</div>
-        <p class="case-text">Визуальный контроль на производственных линиях. Детекция дефектов без остановки конвейера.</p>
+        <div class="case-title">Quality control</div>
+        <p class="case-text">Visual inspection on production lines. Defect detection without stopping the conveyor.</p>
       </div>
     </div>
     <div class="case-card" style="transition-delay:0.12s">
       <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
         <div class="placeholder-icon">🛡️</div>
-        <div class="placeholder-title">Безопасность</div>
-        <div class="placeholder-desc">Пример: CCTV-кадр с выделенными людьми / объектами. 600×300 px</div>
+        <div class="placeholder-title">Security</div>
+        <div class="placeholder-desc">Example: CCTV frame with highlighted people / objects. 600×300 px</div>
       </div>
       <div class="case-body">
         <span class="case-tag">Security</span>
-        <div class="case-title">Видеонаблюдение</div>
-        <p class="case-text">Охрана периметра, определение нежелательных объектов, подсчёт людей в публичных зонах.</p>
+        <div class="case-title">Video surveillance</div>
+        <p class="case-text">Perimeter protection, detection of unwanted objects, people counting in public areas.</p>
       </div>
     </div>
     <div class="case-card" style="transition-delay:0.24s">
       <div class="img-placeholder case-img" style="border-radius:0;border:none;border-bottom:1px dashed var(--border);min-height:200px;">
         <div class="placeholder-icon">🚗</div>
-        <div class="placeholder-title">Транспорт</div>
-        <div class="placeholder-desc">Пример: дорожная сцена, детекция авто / пешеходов. 600×300 px</div>
+        <div class="placeholder-title">Transport</div>
+        <div class="placeholder-desc">Example: road scene, detection of vehicles / pedestrians. 600×300 px</div>
       </div>
       <div class="case-body">
         <span class="case-tag">Automotive</span>
         <div class="case-title">ADAS & Smart City</div>
-        <p class="case-text">Детекция участников дорожного движения для систем помощи водителю и умных светофоров.</p>
+        <p class="case-text">Road participant detection for driver-assistance systems and smart traffic lights.</p>
       </div>
     </div>
   </div>
@@ -527,39 +527,39 @@
 
 <!-- TEAM -->
 <section id="team">
-  <div class="section-label">07 — Команда</div>
-  <h2 class="section-title">Команда</h2>
+  <div class="section-label">07 — Team</div>
+  <h2 class="section-title">Team</h2>
   <div class="team-grid">
     <div class="team-card" style="transition-delay:0s">
       <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
         <div class="placeholder-icon">👤</div>
-        <div class="placeholder-desc">Фото: CEO. 300×200 px</div>
+        <div class="placeholder-desc">Photo: CEO. 300×200 px</div>
       </div>
-      <div class="team-name">Имя Фамилия</div>
+      <div class="team-name">First Last</div>
       <div class="team-role">CEO & Co-founder</div>
     </div>
     <div class="team-card" style="transition-delay:0.1s">
       <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
         <div class="placeholder-icon">👤</div>
-        <div class="placeholder-desc">Фото: ML Lead. 300×200 px</div>
+        <div class="placeholder-desc">Photo: ML Lead. 300×200 px</div>
       </div>
-      <div class="team-name">Имя Фамилия</div>
+      <div class="team-name">First Last</div>
       <div class="team-role">ML Lead</div>
     </div>
     <div class="team-card" style="transition-delay:0.2s">
       <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
         <div class="placeholder-icon">👤</div>
-        <div class="placeholder-desc">Фото: CV Engineer. 300×200 px</div>
+        <div class="placeholder-desc">Photo: CV Engineer. 300×200 px</div>
       </div>
-      <div class="team-name">Имя Фамилия</div>
+      <div class="team-name">First Last</div>
       <div class="team-role">CV Engineer</div>
     </div>
     <div class="team-card" style="transition-delay:0.3s">
       <div class="img-placeholder team-photo" style="border-radius:0;border:none;min-height:160px;">
         <div class="placeholder-icon">👤</div>
-        <div class="placeholder-desc">Фото: MLOps / BizDev. 300×200 px</div>
+        <div class="placeholder-desc">Photo: MLOps / BizDev. 300×200 px</div>
       </div>
-      <div class="team-name">Имя Фамилия</div>
+      <div class="team-name">First Last</div>
       <div class="team-role">MLOps / BizDev</div>
     </div>
   </div>
@@ -567,14 +567,14 @@
 
 <!-- ROADMAP -->
 <section id="roadmap">
-  <div class="section-label">08 — Дорожная карта</div>
-  <h2 class="section-title">Что дальше</h2>
+  <div class="section-label">08 — Roadmap</div>
+  <h2 class="section-title">What's next</h2>
   <div class="timeline">
     <div class="tl-item">
       <div class="tl-content">
-        <div class="tl-phase">Q1 2025 — Завершено</div>
+        <div class="tl-phase">Q1 2025 — Done</div>
         <div class="tl-title">MVP: eVident v1.0</div>
-        <p class="tl-text">Разметка датасета, обучение модели на базе YOLOv8s, валидация: mAP50 = 84%.</p>
+        <p class="tl-text">Dataset annotation, model training on YOLOv8s, validation: mAP50 = 84%.</p>
       </div>
       <div class="tl-dot"></div>
       <div style="flex:1"></div>
@@ -583,16 +583,16 @@
       <div style="flex:1"></div>
       <div class="tl-dot"></div>
       <div class="tl-content">
-        <div class="tl-phase">Q2 2025 — В процессе</div>
-        <div class="tl-title">Edge-деплой & API</div>
-        <p class="tl-text">ONNX-экспорт, REST API, тестирование на целевом железе.</p>
+        <div class="tl-phase">Q2 2025 — In progress</div>
+        <div class="tl-title">Edge deployment & API</div>
+        <p class="tl-text">ONNX export, REST API, testing on target hardware.</p>
       </div>
     </div>
     <div class="tl-item">
       <div class="tl-content">
-        <div class="tl-phase">Q3 2025 — Планируется</div>
-        <div class="tl-title">Первые пилоты</div>
-        <p class="tl-text">Запуск пилотных проектов в производственных сценариях. Сбор обратной связи, дообучение.</p>
+        <div class="tl-phase">Q3 2025 — Planned</div>
+        <div class="tl-title">First pilots</div>
+        <p class="tl-text">Pilot projects in production scenarios. Feedback collection and fine-tuning.</p>
       </div>
       <div class="tl-dot"></div>
       <div style="flex:1"></div>
@@ -601,9 +601,9 @@
       <div style="flex:1"></div>
       <div class="tl-dot"></div>
       <div class="tl-content">
-        <div class="tl-phase">Q4 2025 — Цель</div>
+        <div class="tl-phase">Q4 2025 — Target</div>
         <div class="tl-title">eVident v2.0 + SaaS</div>
-        <p class="tl-text">Мультиклассовая специализация, no-code платформа для дообучения, выход на B2B-рынок.</p>
+        <p class="tl-text">Multi-class specialisation, no-code fine-tuning platform, B2B market entry.</p>
       </div>
     </div>
   </div>
@@ -612,10 +612,10 @@
 <!-- CTA -->
 <section id="cta">
   <div class="cta-bg"></div>
-  <h2 class="cta-title">Поговорим об<br><span style="color:var(--teal)">eVident</span>?</h2>
-  <p class="cta-sub">Готовы показать модель в деле и обсудить вашу задачу.</p>
+  <h2 class="cta-title">Let's talk about<br><span style="color:var(--teal)">eVident</span>?</h2>
+  <p class="cta-sub">Ready to demo the model and discuss your task.</p>
   <div class="cta-buttons">
-    <a href="mailto:hello@homemade.ai" class="btn-primary">Написать нам</a>
+    <a href="mailto:hello@homemade.ai" class="btn-primary">Get in touch</a>
   </div>
 </section>
 
